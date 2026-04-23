@@ -135,53 +135,25 @@ export default class CustomGesturesExtension extends Extension {
 
         switch (phase) {
             case Clutter.TouchpadGesturePhase.BEGIN:
-                this._gestureState = {
-                    fingers, 
-                    totalDx: 0, 
-                    totalDy: 0, 
-                    triggered: false,
-                    isTap: true
-                };
-                console.log(`[CustomGestures] Gesture BEGIN: ${fingers} fingers`);
+                this._gestureState = {fingers, totalDx: 0, totalDy: 0};
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.UPDATE:
                 if (this._gestureState) {
                     this._gestureState.totalDx += dx;
                     this._gestureState.totalDy += dy;
-
-                    const absDx = Math.abs(this._gestureState.totalDx);
-                    const absDy = Math.abs(this._gestureState.totalDy);
-                    const swipeThreshold = this._settings.get_int('swipe-threshold');
-                    const tapThreshold = this._settings.get_int('tap-threshold');
-
-                    if (absDx > tapThreshold || absDy > tapThreshold) {
-                        this._gestureState.isTap = false;
-                    }
-
-                    // Trigger SWIPE immediately when threshold is crossed
-                    if (!this._gestureState.triggered && (absDx > swipeThreshold || absDy > swipeThreshold)) {
-                        this._gestureState.triggered = true;
-                        this._resolveGesture(this._gestureState);
-                    }
                 }
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.END:
                 if (this._gestureState) {
-                    // If it never crossed the swipe threshold but is still a valid tap
-                    if (!this._gestureState.triggered && this._gestureState.isTap) {
-                        this._resolveGesture(this._gestureState);
-                    }
+                    this._resolveGesture(this._gestureState);
                     this._gestureState = null;
                 }
-                this._releaseHeldModifiers();
-                console.log(`[CustomGestures] Gesture END`);
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.CANCEL:
                 this._gestureState = null;
-                this._releaseHeldModifiers();
                 return Clutter.EVENT_STOP;
         }
 
@@ -232,46 +204,17 @@ export default class CustomGesturesExtension extends Extension {
             return;
         }
 
-        // Otherwise it's an array of keyvals to simulate.
-        // We hold modifier keys until the user lifts their fingers,
-        // which makes UI elements like the Alt+Tab switcher stay open and animate properly.
-        this._pressKeys(mapping, true);
+        // Otherwise it's an array of keyvals to simulate
+        this._pressKeys(mapping);
     }
 
-    _pressKeys(keyvals, holdModifiers = false) {
+    _pressKeys(keyvals) {
         const time = GLib.get_monotonic_time();
-        const modifiers = [
-            Clutter.KEY_Alt_L, Clutter.KEY_Alt_R, 
-            Clutter.KEY_Super_L, Clutter.KEY_Super_R, 
-            Clutter.KEY_Control_L, Clutter.KEY_Control_R
-        ];
 
-        if (!this._heldModifiers) this._heldModifiers = [];
-
-        // Press all keys
-        for (const key of keyvals) {
+        for (const key of keyvals)
             this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.PRESSED);
-            if (holdModifiers && modifiers.includes(key)) {
-                if (!this._heldModifiers.includes(key)) {
-                    this._heldModifiers.push(key);
-                }
-            }
-        }
 
-        // Release non-modifier keys immediately
-        for (let i = keyvals.length - 1; i >= 0; i--) {
-            const key = keyvals[i];
-            if (holdModifiers && modifiers.includes(key)) continue;
-            this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.RELEASED);
-        }
-    }
-
-    _releaseHeldModifiers() {
-        if (!this._heldModifiers || this._heldModifiers.length === 0) return;
-        const time = GLib.get_monotonic_time();
-        for (const key of this._heldModifiers) {
-            this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.RELEASED);
-        }
-        this._heldModifiers = [];
+        for (let i = keyvals.length - 1; i >= 0; i--)
+            this._virtualKeyboard.notify_keyval(time, keyvals[i], Clutter.KeyState.RELEASED);
     }
 }
