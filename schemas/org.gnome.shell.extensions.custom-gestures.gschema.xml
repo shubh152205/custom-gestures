@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="custom-gestures">
+
+  <enum id="org.gnome.shell.extensions.custom-gestures.Action">
+    <value nick="none"            value="0"/>
+    <value nick="back"            value="1"/>
+    <value nick="forward"         value="2"/>
+    <value nick="overview"        value="3"/>
+    <value nick="show-desktop"    value="4"/>
+    <value nick="prev-window"     value="5"/>
+    <value nick="next-window"     value="6"/>
+    <value nick="close-window"    value="7"/>
+    <value nick="minimize-window" value="8"/>
+    <value nick="play-pause"      value="9"/>
+    <value nick="volume-up"       value="10"/>
+    <value nick="volume-down"     value="11"/>
+    <value nick="prev-track"      value="12"/>
+    <value nick="next-track"      value="13"/>
+    <value nick="screenshot"      value="14"/>
+    <value nick="screenshot-area" value="15"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.custom-gestures"
+          path="/org/gnome/shell/extensions/custom-gestures/">
+
+    <!-- ===== Three-finger gestures ===== -->
+    <key name="three-finger-tap" type="s">
+      <default>'back'</default>
+      <summary>Three-finger tap</summary>
+      <description>Action to perform on a three-finger tap.</description>
+    </key>
+    <key name="three-finger-swipe-up" type="s">
+      <default>'overview'</default>
+      <summary>Three-finger swipe up</summary>
+      <description>Action to perform on a three-finger swipe up.</description>
+    </key>
+    <key name="three-finger-swipe-down" type="s">
+      <default>'show-desktop'</default>
+      <summary>Three-finger swipe down</summary>
+      <description>Action to perform on a three-finger swipe down.</description>
+    </key>
+    <key name="three-finger-swipe-left" type="s">
+      <default>'prev-window'</default>
+      <summary>Three-finger swipe left</summary>
+      <description>Action to perform on a three-finger swipe left.</description>
+    </key>
+    <key name="three-finger-swipe-right" type="s">
+      <default>'next-window'</default>
+      <summary>Three-finger swipe right</summary>
+      <description>Action to perform on a three-finger swipe right.</description>
+    </key>
+
+    <!-- ===== Four-finger gestures ===== -->
+    <key name="four-finger-tap" type="s">
+      <default>'play-pause'</default>
+      <summary>Four-finger tap</summary>
+      <description>Action to perform on a four-finger tap.</description>
+    </key>
+    <key name="four-finger-swipe-up" type="s">
+      <default>'volume-up'</default>
+      <summary>Four-finger swipe up</summary>
+      <description>Action to perform on a four-finger swipe up.</description>
+    </key>
+    <key name="four-finger-swipe-down" type="s">
+      <default>'volume-down'</default>
+      <summary>Four-finger swipe down</summary>
+      <description>Action to perform on a four-finger swipe down.</description>
+    </key>
+    <key name="four-finger-swipe-left" type="s">
+      <default>'prev-track'</default>
+      <summary>Four-finger swipe left</summary>
+      <description>Action to perform on a four-finger swipe left.</description>
+    </key>
+    <key name="four-finger-swipe-right" type="s">
+      <default>'next-track'</default>
+      <summary>Four-finger swipe right</summary>
+      <description>Action to perform on a four-finger swipe right.</description>
+    </key>
+
+    <!-- ===== Sensitivity ===== -->
+    <key name="tap-threshold" type="i">
+      <default>30</default>
+      <summary>Tap threshold (px)</summary>
+      <description>Maximum accumulated movement in pixels to count as a tap.</description>
+    </key>
+    <key name="swipe-threshold" type="i">
+      <default>75</default>
+      <summary>Swipe threshold (px)</summary>
+      <description>Minimum accumulated movement in pixels to count as a directional swipe.</description>
+    </key>
+
+  </schema>
+</schemalist>

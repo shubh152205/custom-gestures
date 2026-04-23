@@ -1,0 +1,9 @@
+{
+  "uuid": "custom-gestures@shubh",
+  "name": "Custom Touchpad Gestures",
+  "description": "Maps 3-finger and 4-finger touchpad gestures to keyboard shortcuts and media actions. 3-finger: tap=back, up=overview, down=show desktop, left/right=alt-tab. 4-finger: tap=play-pause, up/down=volume, left/right=prev/next track.",
+  "version": 1,
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "url": "https://github.com/shubh152205/custom-gestures",
+  "settings-schema": "org.gnome.shell.extensions.custom-gestures"
+}
