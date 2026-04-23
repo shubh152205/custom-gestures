@@ -135,21 +135,47 @@ export default class CustomGesturesExtension extends Extension {
 
         switch (phase) {
             case Clutter.TouchpadGesturePhase.BEGIN:
-                this._gestureState = {fingers, totalDx: 0, totalDy: 0};
+                this._gestureState = {
+                    fingers, 
+                    totalDx: 0, 
+                    totalDy: 0, 
+                    triggered: false,
+                    isTap: true
+                };
+                console.log(`[CustomGestures] Gesture BEGIN: ${fingers} fingers`);
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.UPDATE:
                 if (this._gestureState) {
                     this._gestureState.totalDx += dx;
                     this._gestureState.totalDy += dy;
+
+                    const absDx = Math.abs(this._gestureState.totalDx);
+                    const absDy = Math.abs(this._gestureState.totalDy);
+                    const swipeThreshold = this._settings.get_int('swipe-threshold');
+                    const tapThreshold = this._settings.get_int('tap-threshold');
+
+                    if (absDx > tapThreshold || absDy > tapThreshold) {
+                        this._gestureState.isTap = false;
+                    }
+
+                    // Trigger SWIPE immediately when threshold is crossed
+                    if (!this._gestureState.triggered && (absDx > swipeThreshold || absDy > swipeThreshold)) {
+                        this._gestureState.triggered = true;
+                        this._resolveGesture(this._gestureState);
+                    }
                 }
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.END:
                 if (this._gestureState) {
-                    this._resolveGesture(this._gestureState);
+                    // If it never crossed the swipe threshold but is still a valid tap
+                    if (!this._gestureState.triggered && this._gestureState.isTap) {
+                        this._resolveGesture(this._gestureState);
+                    }
                     this._gestureState = null;
                 }
+                console.log(`[CustomGestures] Gesture END`);
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.CANCEL:
