@@ -7,7 +7,7 @@
 
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
-import {ExtensionPreferences} from 'resource:///org/gnome/shell/extensions/prefs.js';
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 // All available actions a gesture can be mapped to.
 // Order matters — the index is used by the ComboRow.
