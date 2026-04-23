@@ -175,11 +175,13 @@ export default class CustomGesturesExtension extends Extension {
                     }
                     this._gestureState = null;
                 }
+                this._releaseHeldModifiers();
                 console.log(`[CustomGestures] Gesture END`);
                 return Clutter.EVENT_STOP;
 
             case Clutter.TouchpadGesturePhase.CANCEL:
                 this._gestureState = null;
+                this._releaseHeldModifiers();
                 return Clutter.EVENT_STOP;
         }
 
@@ -230,17 +232,46 @@ export default class CustomGesturesExtension extends Extension {
             return;
         }
 
-        // Otherwise it's an array of keyvals to simulate
-        this._pressKeys(mapping);
+        // Otherwise it's an array of keyvals to simulate.
+        // We hold modifier keys until the user lifts their fingers,
+        // which makes UI elements like the Alt+Tab switcher stay open and animate properly.
+        this._pressKeys(mapping, true);
     }
 
-    _pressKeys(keyvals) {
+    _pressKeys(keyvals, holdModifiers = false) {
         const time = GLib.get_monotonic_time();
+        const modifiers = [
+            Clutter.KEY_Alt_L, Clutter.KEY_Alt_R, 
+            Clutter.KEY_Super_L, Clutter.KEY_Super_R, 
+            Clutter.KEY_Control_L, Clutter.KEY_Control_R
+        ];
 
-        for (const key of keyvals)
+        if (!this._heldModifiers) this._heldModifiers = [];
+
+        // Press all keys
+        for (const key of keyvals) {
             this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.PRESSED);
+            if (holdModifiers && modifiers.includes(key)) {
+                if (!this._heldModifiers.includes(key)) {
+                    this._heldModifiers.push(key);
+                }
+            }
+        }
 
-        for (let i = keyvals.length - 1; i >= 0; i--)
-            this._virtualKeyboard.notify_keyval(time, keyvals[i], Clutter.KeyState.RELEASED);
+        // Release non-modifier keys immediately
+        for (let i = keyvals.length - 1; i >= 0; i--) {
+            const key = keyvals[i];
+            if (holdModifiers && modifiers.includes(key)) continue;
+            this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.RELEASED);
+        }
+    }
+
+    _releaseHeldModifiers() {
+        if (!this._heldModifiers || this._heldModifiers.length === 0) return;
+        const time = GLib.get_monotonic_time();
+        for (const key of this._heldModifiers) {
+            this._virtualKeyboard.notify_keyval(time, key, Clutter.KeyState.RELEASED);
+        }
+        this._heldModifiers = [];
     }
 }
